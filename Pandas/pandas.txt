@@ -1,0 +1,673 @@
+Absolutely. Since you're preparing for Data Analyst / Data Engineer / Data Scientist interviews, I’d learn Pandas end-to-end, not just individual functions.
+
+Here is a practical roadmap from beginner → data cleaning → EDA → joins → time series → groupby → advanced Pandas → interview questions.
+
+🐼 Pandas — End-to-End Roadmap
+1. Pandas Basics ⭐⭐⭐
+Import
+import pandas as pd
+import numpy as np
+Series
+s = pd.Series([10, 20, 30, 40])
+
+print(s)
+DataFrame
+df = pd.DataFrame({
+    "Name": ["A", "B", "C"],
+    "Age": [22, 25, 21],
+    "Salary": [30000, 45000, 35000]
+})
+
+print(df)
+Important attributes
+df.shape
+df.columns
+df.index
+df.dtypes
+df.size
+df.ndim
+Basic inspection
+df.head()
+df.tail()
+df.info()
+df.describe()
+df.sample(5)
+2. Reading & Writing Data ⭐⭐⭐
+
+Very important for real projects.
+
+CSV
+df = pd.read_csv("sales.csv")
+df.to_csv("output.csv", index=False)
+Excel
+df = pd.read_excel("sales.xlsx")
+df.to_excel("output.xlsx", index=False)
+JSON
+df = pd.read_json("data.json")
+SQL
+df = pd.read_sql("SELECT * FROM employees", connection)
+Parquet
+df = pd.read_parquet("sales.parquet")
+3. Selecting Data ⭐⭐⭐
+
+Suppose:
+
+df = pd.DataFrame({
+    "Name": ["A", "B", "C", "D"],
+    "Age": [22, 25, 21, 30],
+    "Salary": [30000, 45000, 35000, 60000]
+})
+Select column
+df["Name"]
+Multiple columns
+df[["Name", "Salary"]]
+loc
+
+Label-based selection.
+
+df.loc[0, "Name"]
+df.loc[0:2, ["Name", "Salary"]]
+iloc
+
+Position-based selection.
+
+df.iloc[0, 1]
+df.iloc[0:3, 0:2]
+Interview question
+
+Difference between loc and iloc?
+
+loc uses labels, while iloc uses integer positions.
+
+4. Filtering Data ⭐⭐⭐
+df[df["Age"] > 23]
+
+Multiple conditions:
+
+df[(df["Age"] > 23) & (df["Salary"] > 40000)]
+
+OR:
+
+df[(df["Age"] > 23) | (df["Salary"] > 40000)]
+
+NOT:
+
+df[~(df["Age"] > 23)]
+isin
+df[df["Name"].isin(["A", "C"])]
+between
+df[df["Age"].between(20, 25)]
+query
+df.query("Age > 23 and Salary > 40000")
+5. Adding / Updating Columns ⭐⭐⭐
+df["Bonus"] = df["Salary"] * 0.10
+df["TotalSalary"] = df["Salary"] + df["Bonus"]
+
+Conditional column:
+
+df["Category"] = np.where(
+    df["Salary"] > 40000,
+    "High",
+    "Low"
+)
+
+Multiple conditions:
+
+conditions = [
+    df["Salary"] >= 50000,
+    df["Salary"] >= 30000
+]
+
+choices = ["High", "Medium"]
+
+df["Category"] = np.select(
+    conditions,
+    choices,
+    default="Low"
+)
+6. Renaming Columns
+df.rename(
+    columns={
+        "Name": "EmployeeName",
+        "Salary": "MonthlySalary"
+    },
+    inplace=True
+)
+
+Rename all:
+
+df.columns = ["Employee", "Age", "Salary"]
+7. Data Types ⭐⭐⭐
+
+Check:
+
+df.dtypes
+
+Convert:
+
+df["Age"] = df["Age"].astype(int)
+df["Salary"] = df["Salary"].astype(float)
+
+String:
+
+df["Name"] = df["Name"].astype(str)
+
+Categorical:
+
+df["Category"] = df["Category"].astype("category")
+8. Missing Values ⭐⭐⭐⭐⭐
+
+This is very important for interviews.
+
+df.isnull()
+
+Count:
+
+df.isnull().sum()
+
+Percentage:
+
+df.isnull().mean() * 100
+Drop rows
+df.dropna()
+
+Specific column:
+
+df.dropna(subset=["Salary"])
+Fill
+df["Age"].fillna(df["Age"].mean())
+
+Median:
+
+df["Age"].fillna(df["Age"].median())
+
+Mode:
+
+df["City"].fillna(df["City"].mode()[0])
+
+Forward fill:
+
+df["Age"].ffill()
+
+Backward fill:
+
+df["Age"].bfill()
+Interview question
+
+Mean vs median for missing values?
+
+Median is often preferred when the data contains outliers/skewness, because it is less affected by extreme values.
+
+9. Duplicate Data ⭐⭐⭐⭐
+
+Check:
+
+df.duplicated()
+
+Count:
+
+df.duplicated().sum()
+
+Remove:
+
+df.drop_duplicates()
+
+Based on columns:
+
+df.drop_duplicates(subset=["CustomerID"])
+
+Keep last:
+
+df.drop_duplicates(
+    subset=["CustomerID"],
+    keep="last"
+)
+10. String Operations ⭐⭐⭐⭐⭐
+
+Extremely important.
+
+df["Name"].str.upper()
+df["Name"].str.lower()
+df["Name"].str.title()
+
+Remove spaces:
+
+df["Name"].str.strip()
+
+Contains:
+
+df[df["Name"].str.contains("John", na=False)]
+
+Starts with:
+
+df[df["Name"].str.startswith("A", na=False)]
+
+Ends with:
+
+df[df["Name"].str.endswith("n", na=False)]
+
+Replace:
+
+df["Name"].str.replace("Mr.", "", regex=False)
+
+Length:
+
+df["Name"].str.len()
+
+Split:
+
+df["Name"].str.split(" ")
+
+Extract:
+
+df["Email"].str.extract(r"@(.+)")
+11. Sorting ⭐⭐⭐
+df.sort_values("Salary")
+
+Descending:
+
+df.sort_values("Salary", ascending=False)
+
+Multiple columns:
+
+df.sort_values(
+    ["Age", "Salary"],
+    ascending=[True, False]
+)
+
+Index sorting:
+
+df.sort_index()
+12. GroupBy ⭐⭐⭐⭐⭐
+
+One of the most important Pandas topics.
+
+df.groupby("Department")["Salary"].mean()
+
+Multiple aggregations:
+
+df.groupby("Department")["Salary"].agg(
+    ["mean", "sum", "min", "max", "count"]
+)
+
+Multiple columns:
+
+df.groupby("Department").agg({
+    "Salary": "mean",
+    "Age": "max"
+})
+
+Named aggregation:
+
+df.groupby("Department").agg(
+    avg_salary=("Salary", "mean"),
+    max_salary=("Salary", "max"),
+    employees=("EmployeeID", "count")
+)
+Example business question
+
+Find total revenue by product category.
+
+df.groupby("Category")["Revenue"].sum()
+13. transform() ⭐⭐⭐⭐
+
+Important difference between agg() and transform().
+
+df["DeptAvgSalary"] = (
+    df.groupby("Department")["Salary"]
+      .transform("mean")
+)
+
+This keeps the same number of rows as the original DataFrame.
+
+Useful for:
+
+percentage of department total
+group averages
+normalization
+comparison against group average
+
+Example:
+
+df["DeptTotal"] = (
+    df.groupby("Department")["Salary"]
+      .transform("sum")
+)
+
+df["SalaryPercentage"] = (
+    df["Salary"] / df["DeptTotal"] * 100
+)
+14. apply() ⭐⭐⭐
+df["Salary"] = df["Salary"].apply(
+    lambda x: x * 1.10
+)
+
+Function:
+
+def salary_category(x):
+    if x >= 50000:
+        return "High"
+    return "Low"
+
+df["Category"] = df["Salary"].apply(salary_category)
+
+But don't use apply() everywhere.
+
+For simple vectorized operations:
+
+df["Salary"] * 1.10
+
+is generally preferable.
+
+15. Merge / Join ⭐⭐⭐⭐⭐
+
+Very important for Data Analyst interviews.
+
+Employee:
+
+employees
+
+Department:
+
+departments
+Inner join
+pd.merge(
+    employees,
+    departments,
+    on="DepartmentID",
+    how="inner"
+)
+Left join
+pd.merge(
+    employees,
+    departments,
+    on="DepartmentID",
+    how="left"
+)
+Right join
+pd.merge(
+    employees,
+    departments,
+    on="DepartmentID",
+    how="right"
+)
+Outer join
+pd.merge(
+    employees,
+    departments,
+    on="DepartmentID",
+    how="outer"
+)
+Different column names
+pd.merge(
+    df1,
+    df2,
+    left_on="customer_id",
+    right_on="id",
+    how="left"
+)
+16. Concatenation ⭐⭐⭐
+
+Stack rows:
+
+pd.concat([df1, df2])
+
+Reset index:
+
+pd.concat(
+    [df1, df2],
+    ignore_index=True
+)
+
+Side-by-side:
+
+pd.concat([df1, df2], axis=1)
+Difference
+
+merge → SQL-like join using keys.
+
+concat → append/combine DataFrames along rows or columns.
+
+17. Pivot Tables ⭐⭐⭐⭐
+pd.pivot_table(
+    df,
+    values="Revenue",
+    index="Category",
+    columns="Month",
+    aggfunc="sum"
+)
+
+Useful for business reporting.
+
+18. Crosstab ⭐⭐⭐
+pd.crosstab(
+    df["Gender"],
+    df["Purchased"]
+)
+
+With percentages:
+
+pd.crosstab(
+    df["Gender"],
+    df["Purchased"],
+    normalize="index"
+)
+19. Date & Time ⭐⭐⭐⭐⭐
+
+Very important.
+
+Convert:
+
+df["OrderDate"] = pd.to_datetime(df["OrderDate"])
+
+Extract year:
+
+df["Year"] = df["OrderDate"].dt.year
+
+Month:
+
+df["Month"] = df["OrderDate"].dt.month
+
+Month name:
+
+df["MonthName"] = df["OrderDate"].dt.month_name()
+
+Day:
+
+df["Day"] = df["OrderDate"].dt.day
+
+Day name:
+
+df["DayName"] = df["OrderDate"].dt.day_name()
+
+Quarter:
+
+df["Quarter"] = df["OrderDate"].dt.quarter
+
+Week:
+
+df["Week"] = df["OrderDate"].dt.isocalendar().week
+
+Difference:
+
+df["DeliveryDays"] = (
+    df["DeliveryDate"] - df["OrderDate"]
+).dt.days
+20. Time-Series Analysis ⭐⭐⭐⭐
+
+Set date as index:
+
+df = df.set_index("OrderDate")
+
+Monthly revenue:
+
+monthly = df["Revenue"].resample("ME").sum()
+
+Daily:
+
+daily = df["Revenue"].resample("D").sum()
+
+Weekly:
+
+weekly = df["Revenue"].resample("W").sum()
+
+Rolling average:
+
+df["Rolling7"] = (
+    df["Revenue"]
+    .rolling(7)
+    .mean()
+)
+21. Statistical Functions ⭐⭐⭐⭐
+df["Salary"].mean()
+df["Salary"].median()
+df["Salary"].mode()
+df["Salary"].std()
+df["Salary"].var()
+df["Salary"].min()
+df["Salary"].max()
+df["Salary"].quantile(0.25)
+df["Salary"].quantile(0.75)
+
+Correlation:
+
+df.corr(numeric_only=True)
+22. Outlier Detection ⭐⭐⭐⭐
+
+IQR:
+
+Q1 = df["Salary"].quantile(0.25)
+Q3 = df["Salary"].quantile(0.75)
+
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+outliers = df[
+    (df["Salary"] < lower) |
+    (df["Salary"] > upper)
+]
+23. map() ⭐⭐⭐
+mapping = {
+    "M": "Male",
+    "F": "Female"
+}
+
+df["Gender"] = df["Gender"].map(mapping)
+24. replace() ⭐⭐⭐
+df["Gender"] = df["Gender"].replace({
+    "M": "Male",
+    "F": "Female"
+})
+
+Difference:
+
+map → values not found generally become NaN.
+
+replace → values not specified remain unchanged.
+
+25. Index Operations ⭐⭐⭐
+df.set_index("CustomerID")
+df.reset_index()
+df.rename_axis("ID")
+26. MultiIndex ⭐⭐
+df.set_index(
+    ["Department", "Category"]
+)
+
+Useful for hierarchical data.
+
+27. melt() ⭐⭐⭐⭐
+
+Convert wide → long.
+
+Example:
+
+Product  Jan  Feb  Mar
+A        100  120  130
+B        200  220  250
+pd.melt(
+    df,
+    id_vars=["Product"],
+    var_name="Month",
+    value_name="Sales"
+)
+
+Result:
+
+Product Month Sales
+A       Jan   100
+A       Feb   120
+A       Mar   130
+B       Jan   200
+...
+28. pivot() ⭐⭐⭐
+
+Long → wide.
+
+df.pivot(
+    index="Product",
+    columns="Month",
+    values="Sales"
+)
+29. Ranking ⭐⭐⭐
+df["Rank"] = df["Salary"].rank(
+    ascending=False
+)
+
+Dense ranking:
+
+df["Rank"] = df["Salary"].rank(
+    method="dense",
+    ascending=False
+)
+30. Window-like Operations ⭐⭐⭐⭐
+
+Pandas doesn't use Spark's window syntax, but you can perform similar operations.
+
+df["DeptRank"] = (
+    df.groupby("Department")["Salary"]
+      .rank(ascending=False)
+)
+
+Top employee in each department:
+
+df.sort_values(
+    "Salary",
+    ascending=False
+).groupby(
+    "Department"
+).head(1)
+31. Memory Optimization ⭐⭐⭐
+
+Check:
+
+df.memory_usage(deep=True)
+
+Categorical:
+
+df["Category"] = df["Category"].astype("category")
+
+Useful for large datasets.
+
+32. Large Dataset Handling ⭐⭐⭐⭐
+
+Don't blindly load everything.
+
+Instead:
+
+df = pd.read_csv(
+    "large_file.csv",
+    usecols=["CustomerID", "Revenue"]
+)
+
+Read chunks:
+
+for chunk in pd.read_csv(
+    "large_file.csv",
+    chunksize=100000
+):
+    process(chunk)
+
+This is useful when the dataset doesn't fit comfortably into memory.
